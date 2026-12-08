@@ -1,0 +1,137 @@
+/* Rotation: negative = forward (toward the right), positive = backward. */
+.char { width: 100%; height: 100%; display: block; overflow: visible; }
+.char .back { filter: brightness(0.72); }
+.char-body { transform: rotate(var(--lean)); transition: transform 0.6s ease; }
+.char .arm, .char .fore, .char .leg, .char .shin { animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.char .back, .char .back .fore, .char .back .shin { animation-delay: calc(var(--walk) * -0.5); }
+
+/* ---------- body bob / effects ---------- */
+.char-bob { animation: bob calc(var(--walk) / 2) ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(1.5px); } }
+.legs-still .char-bob { animation: none; }
+.legs-crouch .char-bob { transform: translateY(9px); animation: none; }
+
+.fx-shake .char-bob { animation: bob calc(var(--walk) / 2) ease-in-out infinite, shake 0.12s linear infinite; }
+@keyframes shake { 25% { translate: 0.7px 0; } 75% { translate: -0.7px 0; } }
+
+.fx-flinch .char-body { animation: flinch 5s ease-out infinite; }
+@keyframes flinch {
+  0%, 58%, 72%, 100% { transform: rotate(var(--lean)); }
+  61% { transform: rotate(calc(var(--lean) + 10deg)) scaleY(0.93); }
+}
+
+/* ---------- arms: upper (on .arm) + forearm (on .fore) ---------- */
+.a-swing { animation: up-swing var(--walk); }
+.a-swing .fore { animation: fo-swing var(--walk); }
+@keyframes up-swing { 0%, 100% { rotate: 28deg; } 50% { rotate: -28deg; } }
+@keyframes fo-swing { 0%, 100% { rotate: -8deg; } 50% { rotate: -38deg; } }
+
+/* wiping the brow every couple of steps */
+.a-wipe { animation: up-wipe calc(var(--walk) * 2); }
+.a-wipe .fore { animation: fo-wipe calc(var(--walk) * 2); }
+@keyframes up-wipe { 0%, 30% { rotate: 8deg; } 45%, 80% { rotate: -120deg; } 62% { rotate: -110deg; } 100% { rotate: 8deg; } }
+@keyframes fo-wipe { 0%, 30% { rotate: -12deg; } 45% { rotate: -80deg; } 55% { rotate: -58deg; } 68% { rotate: -84deg; } 80% { rotate: -60deg; } 100% { rotate: -12deg; } }
+
+.a-limp { animation: up-limp calc(var(--walk) * 1.2); }
+.a-limp .fore { animation: none; rotate: -4deg; }
+@keyframes up-limp { 0%, 100% { rotate: 8deg; } 50% { rotate: -4deg; } }
+
+/* forearm across the eyes */
+.a-shield { animation: up-shield 0.5s; rotate: -110deg; }
+.a-shield .fore { rotate: -90deg; }
+@keyframes up-shield { 0%, 100% { rotate: -110deg; } 50% { rotate: -104deg; } }
+
+.a-reach { animation: up-reach calc(var(--walk) * 1.5); }
+.a-reach .fore { rotate: -12deg; }
+@keyframes up-reach { 0%, 100% { rotate: -72deg; } 50% { rotate: -88deg; } }
+
+.a-balance { animation: up-balance 0.9s; }
+.a-balance .fore { rotate: 18deg; }
+@keyframes up-balance { 0%, 100% { rotate: 58deg; } 50% { rotate: 72deg; } }
+
+/* hand clamped on the cap */
+.a-cap { rotate: -140deg; animation: up-cap 0.4s; }
+.a-cap .fore { rotate: -70deg; }
+@keyframes up-cap { 0%, 100% { rotate: -140deg; } 50% { rotate: -136deg; } }
+
+.a-tuck { animation: up-tuck var(--walk); }
+.a-tuck .fore { rotate: -130deg; }
+@keyframes up-tuck { 0%, 100% { rotate: -16deg; } 50% { rotate: -4deg; } }
+
+.a-shiver { animation: up-shiver 0.15s linear; rotate: -6deg; }
+.a-shiver .fore { rotate: -110deg; }
+@keyframes up-shiver { 0%, 100% { rotate: -8deg; } 50% { rotate: -2deg; } }
+
+/* holding the umbrella forward into the wind */
+.a-umbrella { animation: up-umbrella 0.8s; }
+.a-umbrella .fore { rotate: -10deg; }
+@keyframes up-umbrella { 0%, 100% { rotate: -150deg; } 40% { rotate: -142deg; } 70% { rotate: -155deg; } }
+
+.a-hug { animation: up-hug 0.14s linear; rotate: -10deg; }
+.a-hug .fore { rotate: -140deg; }
+@keyframes up-hug { 0%, 100% { rotate: -12deg; } 50% { rotate: -7deg; } }
+
+/* both arms over the head */
+.a-guard { animation: up-guard 0.18s linear; rotate: -140deg; }
+.a-guard .fore { rotate: -105deg; }
+@keyframes up-guard { 0%, 100% { rotate: -142deg; } 50% { rotate: -134deg; } }
+
+.a-cheer { animation: up-cheer 0.7s; }
+.a-cheer .fore { rotate: -8deg; }
+@keyframes up-cheer { 0%, 100% { rotate: -168deg; } 50% { rotate: -150deg; } }
+.cheering .char-bob { animation: hop 0.7s ease-in-out infinite; }
+@keyframes hop { 50% { transform: translateY(-9px); } }
+
+/* ---------- legs: thigh (on .leg) + shin ---------- */
+.l-walk { animation: th-walk var(--walk); }
+.l-walk .shin { animation: sh-walk var(--walk); }
+@keyframes th-walk { 0%, 100% { rotate: -26deg; } 50% { rotate: 24deg; } 75% { rotate: -6deg; } }
+@keyframes sh-walk { 0%, 100% { rotate: 6deg; } 50% { rotate: 30deg; } 75% { rotate: 48deg; } }
+
+.l-drag { animation: th-drag var(--walk); }
+.l-drag .shin { animation: sh-drag var(--walk); }
+@keyframes th-drag { 0%, 100% { rotate: -14deg; } 50% { rotate: 14deg; } }
+@keyframes sh-drag { 0%, 100% { rotate: 4deg; } 50% { rotate: 14deg; } 75% { rotate: 20deg; } }
+
+.l-careful { animation: th-careful var(--walk); }
+.l-careful .shin { animation: sh-drag var(--walk); }
+@keyframes th-careful { 0%, 30%, 100% { rotate: -12deg; } 65% { rotate: 12deg; } }
+
+.l-high { animation: th-high var(--walk); }
+.l-high .shin { animation: sh-high var(--walk); }
+@keyframes th-high { 0%, 100% { rotate: -20deg; } 40% { rotate: 22deg; } 75% { rotate: -55deg; } }
+@keyframes sh-high { 0%, 100% { rotate: 10deg; } 40% { rotate: 25deg; } 75% { rotate: 70deg; } }
+
+.l-crouch { animation: th-crouch var(--walk); }
+.l-crouch .shin { animation: sh-crouch var(--walk); }
+@keyframes th-crouch { 0%, 100% { rotate: -46deg; } 50% { rotate: -8deg; } }
+@keyframes sh-crouch { 0%, 100% { rotate: 55deg; } 50% { rotate: 40deg; } }
+
+.l-still { rotate: 0deg; }
+
+/* ---------- head details ---------- */
+.hair-flow { animation: hair 0.5s ease-in-out infinite; }
+@keyframes hair { 50% { rotate: 8deg; } }
+.legs-still .hair-flow { animation-duration: 1.4s; }
+.scarf-tail { animation: hair 0.25s ease-in-out infinite; }
+.tongue { animation: pant 0.35s ease-in-out infinite; }
+@keyframes pant { 50% { transform: translateY(0.8px); } }
+
+.drop { animation: fling 1s ease-in infinite; opacity: 0; }
+.drop.d1 { animation-delay: 0.25s; }
+.drop.d2 { animation-delay: 0.5s; }
+.drop.d3 { animation-delay: 0.75s; }
+@keyframes fling {
+  0% { opacity: 0; translate: 0 0; }
+  10% { opacity: 1; }
+  100% { opacity: 0; translate: -26px 18px; }
+}
+
+.puff { animation: puff 1.6s ease-out infinite; opacity: 0; transform-box: fill-box; transform-origin: center; }
+.puff.p1 { animation-delay: 0.2s; }
+@keyframes puff {
+  0% { opacity: 0.9; scale: 0.6; translate: 0 0; }
+  100% { opacity: 0; scale: 2.4; translate: -6px -6px; }
+}
+
+.cap { animation: none; }
