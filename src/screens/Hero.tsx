@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import type { CharacterLook } from '../store';
 import { LEVELS } from '../weather/levels';
 import WeatherScene from '../weather/WeatherScene';
@@ -13,7 +13,7 @@ export default function Hero({ look, still, onStart }: { look: CharacterLook; st
   const lvl = LEVELS[i];
 
   return (
-    <div className="hero">
+    <div className={`hero ambient ${still ? "calm" : ""}`} style={{ "--amb": lvl.sky[1] } as CSSProperties}>
       <div className="hero-copy">
         <p className="eyebrow">Deadline Weather</p>
         <h1>

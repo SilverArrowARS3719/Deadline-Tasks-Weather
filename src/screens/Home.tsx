@@ -50,7 +50,7 @@ export default function Home(p: Props) {
       <Forecast tasks={p.tasks} />
 
       <section aria-labelledby="journey-title">
-        <WeatherScene level={lvl} look={p.look} progress={progress(t)} intensity={k} still={p.still} />
+        <WeatherScene key={t.id} level={lvl} look={p.look} progress={progress(t)} intensity={k} still={p.still} />
         <div className="scene-meta">
           <span className="badge" aria-hidden>{lvl.icon}</span>
           <div>

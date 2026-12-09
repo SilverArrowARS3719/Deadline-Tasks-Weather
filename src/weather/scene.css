@@ -139,3 +139,80 @@
 /* Reduced motion: freeze every animation on its first frame. */
 .still *, .still { animation-play-state: paused !important; }
 .still .char-wrap, .still .weather, .still .sunrise { transition: none !important; }
+
+/* ================= depth & life ================= */
+.scene { animation: scene-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes scene-in { from { opacity: 0; transform: scale(0.985); } }
+.scene.still { animation: none !important; }
+
+/* soft vignette + film grain on every scene */
+.scene::after {
+  content: ''; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.4)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* slow-moving far hills (parallax) */
+.far {
+  inset: auto; left: 0; right: 0; bottom: 17%; height: 34%;
+  background: color-mix(in srgb, var(--ground) 55%, var(--sky2)); opacity: 0.55;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cpath d='M0,100 L0,60 C60,20 120,30 180,55 C240,80 300,15 380,35 C450,52 520,25 600,60 L600,100Z'/%3E%3C/svg%3E") 0 0 / 600px 100% repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 100' preserveAspectRatio='none'%3E%3Cpath d='M0,100 L0,60 C60,20 120,30 180,55 C240,80 300,15 380,35 C450,52 520,25 600,60 L600,100Z'/%3E%3C/svg%3E") 0 0 / 600px 100% repeat-x;
+  animation: far-scroll calc(var(--walk) * 45) linear infinite;
+}
+@keyframes far-scroll { to { -webkit-mask-position: -600px 0; mask-position: -600px 0; } }
+.phase-clear .far { opacity: 0; }
+
+/* journey trail + finish flag */
+.trail {
+  inset: auto; left: 4%; bottom: 10%; height: 0; z-index: 0;
+  border-top: 3px dotted rgba(230, 224, 210, 0.55); transition: width 1s ease;
+}
+.phase-clear .trail { opacity: 0; }
+.finish { inset: auto; left: 88%; bottom: 9%; height: 30%; width: auto; aspect-ratio: 1 / 2; z-index: 0; overflow: visible; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4)); }
+.flag { transform-origin: 12px 10px; animation: wave 1.6s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: skewY(-4deg) scaleX(1); } to { transform: skewY(5deg) scaleX(0.86); } }
+
+/* ground shadow + footstep dust under the walker */
+.shadow {
+  position: absolute; left: 50%; bottom: -1%; width: 70%; height: 6%; translate: -50% 0;
+  background: rgba(0, 0, 0, 0.32); border-radius: 50%; filter: blur(3px);
+  animation: shadow calc(var(--walk) / 2) ease-in-out infinite;
+}
+@keyframes shadow { 50% { scale: 0.88 1; opacity: 0.75; } }
+.dust { position: absolute; left: 30%; bottom: 2%; width: 0; height: 0; }
+.dust i {
+  position: absolute; width: 10px; height: 10px; border-radius: 50%; opacity: 0;
+  background: color-mix(in srgb, var(--ground) 55%, #fff);
+  animation: kick var(--walk) ease-out infinite;
+}
+.dust i:nth-child(2) { animation-delay: calc(var(--walk) * -0.33); }
+.dust i:nth-child(3) { animation-delay: calc(var(--walk) * -0.66); }
+@keyframes kick {
+  0% { opacity: 0.55; transform: translate(0, 0) scale(0.4); }
+  100% { opacity: 0; transform: translate(-34px, -9px) scale(1.7); }
+}
+.phase-clear .dust { display: none; }
+
+/* storm light spills out of the frame */
+.lvl-7, .lvl-10 { animation: scene-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both, halo 5s linear infinite; }
+.lvl-10 { animation-duration: 0.7s, 3.2s; }
+@keyframes halo {
+  0%, 58%, 100% { box-shadow: 0 0 0 0 transparent; }
+  59%, 61.5% { box-shadow: 0 0 70px 6px rgba(238, 242, 255, 0.45); }
+  60% { box-shadow: 0 0 30px 2px rgba(238, 242, 255, 0.15); }
+  64% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* victory burst */
+.burst { inset: auto; bottom: 36%; width: 0; height: 0; z-index: 3; }
+.burst i {
+  position: absolute; width: 12px; height: 12px; border-radius: 3px; background: var(--c);
+  animation: burst-out 1.5s cubic-bezier(0.1, 0.7, 0.3, 1) var(--dl) both;
+}
+@keyframes burst-out {
+  0% { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(var(--d)) translateY(40px) scale(0.3); opacity: 0; }
+}
+.still .burst { display: none; }

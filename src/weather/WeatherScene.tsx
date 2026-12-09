@@ -30,13 +30,18 @@ export default function WeatherScene({ level, look, progress, intensity = 1, pha
       style={{ '--sky1': level.sky[0], '--sky2': level.sky[1], '--ground': level.ground, '--walk': `${level.pose.walk}s` } as CSSProperties}
     >
       <div className="sky" />
+      <div className="far" />
       <div className="weather">
         <Decor n={level.level} />
         <div className="ground" />
         <GroundDecor n={level.level} />
       </div>
       <div className="sunrise" />
+      <div className="trail" style={{ width: `${Math.max(0, x - 4)}%` }} />
+      <Finish />
       <div className="char-wrap" style={{ left: `${x}%` }}>
+        <div className="shadow" />
+        <div className="dust" aria-hidden><i /><i /><i /></div>
         <Character look={look} pose={level.pose} mode={clear ? 'cheer' : 'walk'} />
       </div>
       <div className="weather front-fx">
@@ -44,6 +49,7 @@ export default function WeatherScene({ level, look, progress, intensity = 1, pha
         <FrontDecor n={level.level} />
         <div className="darken" style={{ opacity: darken }} />
       </div>
+      {clear && <Burst x={x} />}
       {phase === 'push' && <div className="breakthrough" />}
     </div>
   );
@@ -249,3 +255,20 @@ function FrontDecor({ n }: { n: number }) {
     );
   return null;
 }
+
+const Finish = () => (
+  <svg className="finish" viewBox="0 0 60 120" aria-hidden>
+    <line x1="10" y1="8" x2="10" y2="118" stroke="#e6e0d2" strokeWidth="4" strokeLinecap="round" />
+    <path className="flag" d="M12,10 L54,18 L12,36 Z" fill="#702e8f" stroke="#e6e0d2" strokeWidth="2" strokeLinejoin="round" />
+    <circle cx="10" cy="7" r="4" fill="#ffd23f" />
+  </svg>
+);
+
+const COLORS = ['#ffd23f', '#e6e0d2', '#b06ad6', '#fff6d0'];
+const Burst = ({ x }: { x: number }) => (
+  <div className="burst" style={{ left: `${x}%` }} aria-hidden>
+    {Array.from({ length: 26 }, (_, i) => (
+      <i key={i} style={{ '--a': `${i * 13.8}deg`, '--d': `${90 + ((i * 37) % 110)}px`, '--c': COLORS[i % 4], '--dl': `${(i % 5) * 0.05}s` } as CSSProperties} />
+    ))}
+  </div>
+);

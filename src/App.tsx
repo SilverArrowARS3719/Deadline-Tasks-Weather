@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { useAppData, type Reflection, type Task } from './store';
 import { byDue } from './logic';
 import { playAmbience } from './sound';
@@ -48,6 +48,8 @@ export default function App() {
     : null;
   useEffect(() => playAmbience(soundLevel), [soundLevel]);
 
+  const amb = screen === "home" && selected ? levelFor(selected.difficulty).sky[1] : "#702e8f";
+
   const go = (s: Screen) => {
     if (s !== 'add') setEditing(null);
     setScreen(s);
@@ -81,7 +83,7 @@ export default function App() {
   if (screen === 'hero') return <Hero look={data.look} still={still} onStart={() => go(data.tasks.length ? 'home' : 'add')} />;
 
   return (
-    <div className="app">
+    <div className={`app ambient ${still ? "calm" : ""}`} style={{ "--amb": amb } as CSSProperties}>
       <header className="topbar">
         <button className="brand" onClick={() => go('hero')} aria-label="Deadline Weather, back to start">
           <span aria-hidden>⛅</span> Deadline Weather
@@ -103,7 +105,7 @@ export default function App() {
         </button>
       </header>
 
-      <main className="main">
+      <main className="main" key={screen}>
         {screen === 'home' && (
           <Home
             tasks={data.tasks}
